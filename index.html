@@ -31,7 +31,24 @@ a:focus-visible,button:focus-visible{
   outline-offset:4px;
 }
 
-/* BANDEAU PHOTOS : DÉFILEMENT CONTINU */
+/* NAVIGATION TV */
+html.tv{
+  scroll-behavior:auto!important;
+}
+.tv a:focus,.tv button:focus{
+  outline:5px solid #ffcb56!important;
+  outline-offset:3px;
+  background:#c5a880!important;
+  color:#12263a!important;
+  box-shadow:0 0 18px #ffcb5680!important;
+}
+.tv .feature:focus .copy{
+  background:#c5a880;
+  color:#12263a;
+}
+.tv #adminButton{display:none!important}
+
+/* BANDEAU PHOTOS */
 .hero{
   position:relative;
   isolation:isolate;
@@ -129,8 +146,6 @@ a:focus-visible,button:focus-visible{
   padding:11px 15px;
   text-decoration:none;
 }
-.tv #adminButton{display:none!important}
-
 .welcome{
   max-width:830px;
   margin:20px auto 0;
@@ -165,7 +180,6 @@ a:focus-visible,button:focus-visible{
   color:white;
   border:1px solid var(--gold);
 }
-
 .sommaire{
   max-width:980px;
   margin:17px auto 0;
@@ -208,7 +222,6 @@ a:focus-visible,button:focus-visible{
   background:var(--gold);
   color:var(--navy);
 }
-
 main{
   max-width:1250px;
   margin:auto;
@@ -347,7 +360,7 @@ footer{
   padding:25px;
 }
 
-/* NOTIFICATION RECOMMANDATIONS */
+/* NOTIFICATIONS */
 .notice{
   position:fixed;
   top:18px;
@@ -677,7 +690,7 @@ qr('qrSanibroyeur',SAN);
 qr('qrTri',TRI);
 }
 
-/* PHOTOS CONTINUES : DEUX BANDES IDENTIQUES */
+/* PHOTOS CONTINUES */
 function startPhotos(){
 const track=$('track');
 if(!track||!photos.length)return;
@@ -696,8 +709,8 @@ img.alt='';
 img.decoding='async';
 img.loading='eager';
 img.onerror=function(){
-  this.onerror=null;
-  this.src='images/logo.jpeg';
+this.onerror=null;
+this.src='images/logo.jpeg';
 };
 strip.appendChild(img);
 });
@@ -707,13 +720,8 @@ return strip;
 track.appendChild(makeStrip());
 track.appendChild(makeStrip());
 
-/*
- Les deux bandes ont exactement la même largeur.
- L'animation avance de la largeur d'une seule bande.
- Le passage de la deuxième à la première est invisible.
-*/
 requestAnimationFrame(()=>{
-  track.classList.add('ready');
+track.classList.add('ready');
 });
 
 let featureIndex=0;
@@ -801,7 +809,7 @@ parts.forEach(a=>x[a.type]=a.value);
 return Number(x.year)*10000+Number(x.month)*100+Number(x.day);
 }
 
-/* UN PRÉNOM : AOU / DEUX PRÉNOMS : À ZOT */
+/* ACCUEIL PERSONNALISÉ */
 function extractFirstNames(guest){
 const raw=String(
 guest.prenom||
@@ -887,6 +895,7 @@ console.warn('Voyageurs indisponibles',e);
 }
 }
 
+/* APPLICATIONS TV */
 function launcher(){
 if(!/Android/i.test(navigator.userAgent)){
 setText('appStatus','Cette fonction est destinée à la télévision Android.');
@@ -1040,31 +1049,443 @@ adviceBusy=false;
 }
 }
 
-/* NAVIGATION TÉLÉCOMMANDE */
+/* NOUVELLE NAVIGATION TÉLÉCOMMANDE */
 function tvKeys(){
-document.addEventListener('keydown',e=>{
-if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
 
-const noticeOpen=!$('notification').hidden;
-const root=noticeOpen?$('notification'):document;
-const controls=[...root.querySelectorAll('a,button')]
-.filter(x=>x.getClientRects().length&&
-getComputedStyle(x).visibility!=='hidden'&&
-getComputedStyle(x).display!=='none');
+if(!tv)return;
 
-if(!controls.length)return;
+const menu=$('sommaire');
+const notice=$('notification');
+const home=$('haut');
 
-const current=controls.indexOf(document.activeElement);
-const step=e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1;
-const next=current<0?0:
-(current+step+controls.length)%controls.length;
+let currentZone=home;
+let lastMenu=menu.querySelector('a');
+let previousFocus=null;
+let noticeWasOpen=false;
+let lastFocus=lastMenu;
 
-e.preventDefault();
-controls[next].focus();
-controls[next].scrollIntoView({block:'nearest',behavior:'smooth'});
+function visible(el){
+return !!(
+el&&
+!el.disabled&&
+el.getClientRects().length&&
+getComputedStyle(el).visibility!=='hidden'&&
+getComputedStyle(el).display!=='none'
+);
+}
+
+function focusOn(el,scroll=true){
+if(!visible(el))return;
+
+el.focus({preventScroll:true});
+
+if(scroll){
+el.scrollIntoView({
+block:'nearest',
+inline:'nearest',
+behavior:'auto'
 });
 }
 
+if(notice.hidden){
+lastFocus=el;
+}
+}
+
+function zoneControls(zone){
+
+const list=Array.from(
+zone.querySelectorAll('a[href],button')
+);
+
+if(zone!==home&&zone!==notice){
+const next=zone.nextElementSibling;
+
+if(next&&next.matches('a.back')){
+list.push(next);
+}
+}
+
+return list.filter(visible);
+}
+
+function controls(){
+return zoneControls(
+notice.hidden?currentZone:notice
+);
+}
+
+function firstControl(){
+if(!notice.hidden){
+return $('notificationLink');
+}
+
+if(currentZone===home){
+return lastMenu||menu.querySelector('a');
+}
+
+if(currentZone.id==='divertissements'){
+return document.querySelector(
+'[data-app="Orange TV"]'
+);
+}
+
+return zoneControls(currentZone)[0];
+}
+
+function returnMenu(){
+
+currentZone=home;
+
+menu.scrollIntoView({
+block:'center',
+behavior:'auto'
+});
+
+focusOn(
+visible(lastMenu)?lastMenu:menu.querySelector('a')
+);
+}
+
+function enterZone(target){
+
+currentZone=target;
+
+target.scrollIntoView({
+block:'start',
+behavior:'auto'
+});
+
+if(target.id==='divertissements'){
+
+focusOn(
+document.querySelector('[data-app="Orange TV"]')
+);
+
+}else{
+
+focusOn(zoneControls(target)[0]);
+
+}
+}
+
+function rectCenter(el){
+
+const r=el.getBoundingClientRect();
+
+return {
+x:r.left+r.width/2,
+y:r.top+r.height/2,
+r:r
+};
+
+}
+
+function move(direction){
+
+const list=controls();
+
+if(!list.length)return;
+
+const current=document.activeElement;
+
+if(!list.includes(current)){
+focusOn(firstControl()||list[0]);
+return;
+}
+
+const a=rectCenter(current);
+
+let best=null;
+let bestScore=Infinity;
+
+const horizontal=
+direction==='ArrowLeft'||
+direction==='ArrowRight';
+
+list.forEach(el=>{
+
+if(el===current)return;
+
+const b=rectCenter(el);
+
+const dx=b.x-a.x;
+const dy=b.y-a.y;
+
+let primary;
+let secondary;
+
+switch(direction){
+
+case 'ArrowRight':
+primary=dx;
+secondary=Math.abs(dy);
+break;
+
+case 'ArrowLeft':
+primary=-dx;
+secondary=Math.abs(dy);
+break;
+
+case 'ArrowDown':
+primary=dy;
+secondary=Math.abs(dx);
+break;
+
+case 'ArrowUp':
+primary=-dy;
+secondary=Math.abs(dx);
+break;
+
+}
+
+if(primary<=5)return;
+
+const overlap=horizontal
+?Math.min(a.r.bottom,b.r.bottom)-
+Math.max(a.r.top,b.r.top)
+:Math.min(a.r.right,b.r.right)-
+Math.max(a.r.left,b.r.left);
+
+if(horizontal&&overlap<=0)return;
+
+const score=
+primary+
+secondary*3+
+(overlap>0?0:500);
+
+if(score<bestScore){
+
+bestScore=score;
+best=el;
+
+}
+
+});
+
+if(best){
+focusOn(best);
+}
+
+}
+
+/* FLÈCHES ET BOUTON OK */
+document.addEventListener('keydown',e=>{
+
+const legacy={
+19:'ArrowUp',
+20:'ArrowDown',
+21:'ArrowLeft',
+22:'ArrowRight',
+37:'ArrowLeft',
+38:'ArrowUp',
+39:'ArrowRight',
+40:'ArrowDown'
+};
+
+const key=legacy[e.keyCode]||e.key;
+
+if([
+'ArrowUp',
+'ArrowDown',
+'ArrowLeft',
+'ArrowRight'
+].includes(key)){
+
+e.preventDefault();
+e.stopPropagation();
+
+move(key);
+
+return;
+
+}
+
+if(
+key==='Enter'||
+key==='Select'||
+key==='OK'||
+e.keyCode===23
+){
+
+e.preventDefault();
+e.stopPropagation();
+
+if(e.repeat)return;
+
+const list=controls();
+const el=document.activeElement;
+
+if(list.includes(el)){
+el.click();
+}else{
+focusOn(firstControl()||list[0]);
+}
+
+return;
+
+}
+
+/* RETOUR SI TRANSMIS PAR ANDROID */
+if(
+key==='Escape'||
+key==='BrowserBack'||
+key==='GoBack'||
+e.keyCode===461
+){
+
+if(!notice.hidden){
+
+e.preventDefault();
+e.stopPropagation();
+
+closeNotice();
+
+}else if(currentZone!==home){
+
+e.preventDefault();
+e.stopPropagation();
+
+returnMenu();
+
+}
+
+}
+
+},true);
+
+/* OUVERTURE DES RUBRIQUES */
+document.addEventListener('click',e=>{
+
+const link=e.target.closest('a');
+
+if(!link)return;
+
+const href=link.getAttribute('href');
+
+if(menu.contains(link)){
+lastMenu=link;
+}
+
+if(!href||!href.startsWith('#'))return;
+
+const target=document.getElementById(
+href.substring(1)
+);
+
+if(!target)return;
+
+e.preventDefault();
+
+if(href==='#sommaire'||href==='#haut'){
+
+returnMenu();
+
+}else{
+
+enterZone(target);
+
+}
+
+});
+
+/* GESTION DU FOCUS DES NOTIFICATIONS */
+function syncNotice(){
+
+const open=!notice.hidden;
+
+if(open&&!noticeWasOpen){
+
+previousFocus=lastFocus;
+
+focusOn($('notificationLink'),false);
+
+}
+
+if(!open&&noticeWasOpen){
+
+const list=controls();
+
+focusOn(
+visible(previousFocus)&&list.includes(previousFocus)
+?previousFocus
+:firstControl()
+);
+
+}
+
+noticeWasOpen=open;
+
+}
+
+new MutationObserver(syncNotice).observe(
+notice,
+{
+attributes:true,
+attributeFilter:['hidden']
+}
+);
+
+/* RESTAURATION DU FOCUS */
+document.addEventListener('visibilitychange',()=>{
+
+if(document.hidden)return;
+
+requestAnimationFrame(()=>{
+
+if(!notice.hidden){
+
+focusOn($('notificationLink'),false);
+
+}else if(!controls().includes(document.activeElement)){
+
+focusOn(
+controls().includes(lastFocus)
+?lastFocus
+:firstControl()
+);
+
+}
+
+});
+
+});
+
+/* DÉMARRAGE TV */
+requestAnimationFrame(()=>{
+
+if(!notice.hidden){
+
+syncNotice();
+
+}else{
+
+const hash=location.hash.substring(1);
+const target=document.getElementById(hash);
+
+if(target&&target.tagName==='SECTION'){
+
+const matching=menu.querySelector(
+'a[href="#'+target.id+'"]'
+);
+
+if(matching)lastMenu=matching;
+
+enterZone(target);
+
+}else{
+
+focusOn(lastMenu);
+
+}
+
+}
+
+});
+
+}
+
+/* INITIALISATION */
 setLinks();
 initQR();
 startPhotos();
@@ -1087,6 +1508,5 @@ setInterval(advice,60000);
 
 })();
 </script>
-<script src="ozabris-divertissements.js"></script>
 </body>
 </html>
