@@ -269,8 +269,7 @@ body.tv-mode .tv-layout{
  border:2px solid var(--or);border-radius:5px
 }
 .tv-qr img,.tv-qr canvas{
- display:block!important;width:100%!important;
- height:100%!important
+ width:100%!important;height:100%!important
 }
 .tv-qr-label{
  color:var(--bleu);
@@ -328,6 +327,61 @@ body.tv-mode .tv-layout{
 .card-body .advice-body-text{white-space:pre-line;line-height:1.55}.card-body .actions{margin-top:14px}
 @media(max-height:540px){.tv-qr-item .tv-qr{width:min(100%,clamp(67px,14vh,94px))}.tv-description .advice-fact{padding:3px 5px}}
 
+/* V2.4.3 — écran TV : cadre visible, QR isolés, bandeau TV conservé. */
+html{max-width:100%;overflow-x:hidden}
+body.tv-mode{width:100%;max-width:100%;min-width:0;overflow:hidden!important}
+body.tv-mode main{position:fixed;left:0;top:0;width:100%;height:100%;margin:0;min-width:0;max-width:100%;padding:0;box-sizing:border-box;overflow:hidden!important}
+body.tv-mode #tvLayout{width:100%;height:100%;min-width:0;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;gap:0;padding:12px 22px 10px;overflow:hidden}
+body.tv-mode .tv-top{flex:0 0 auto;min-width:0;padding:0 0 7px;gap:0;margin:0 0 7px;border-bottom:1px solid #d6bd94;align-items:center}
+body.tv-mode .tv-home{font-size:16px;min-height:36px;padding:7px 12px;max-width:37%;white-space:normal;margin-right:12px}
+body.tv-mode .tv-welcome{flex:1 1 0;min-width:0;max-width:100%;margin:0;text-align:center;font-size:24px;line-height:1.12;overflow-wrap:break-word;word-wrap:break-word}
+body.tv-mode .tv-summary{width:100%;max-width:100%;min-width:0;margin-bottom:7px}
+body.tv-mode .tv-menu-title{margin:0 0 4px;font-size:14px}
+body.tv-mode .tv-menu{width:100%;max-width:100%;min-width:0;gap:0;padding:3px 4px 5px}
+body.tv-mode .tv-item{font-size:14px;min-height:38px;min-width:105px;max-width:34%;padding:6px 10px;margin-right:7px}
+body.tv-mode .tv-item:last-child{margin-right:0}
+body.tv-mode .tv-detail{display:flex;flex-direction:column;flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:100%;padding:0;overflow:hidden;border:2px solid #c5a880;border-radius:12px;background:#f6f1e8}
+body.tv-mode .tv-content-row{display:flex;flex:1 1 0;min-width:0;min-height:0;width:100%;overflow:hidden}
+body.tv-mode .tv-photo-wrap{flex:0 0 36%;width:36%;max-width:36%;min-height:0;min-width:0;overflow:hidden;border-right:1px solid #c5a880;background:#e7dfd1}
+body.tv-mode .tv-photo{width:100%;height:100%;max-width:100%;max-height:100%;display:block;object-fit:cover;object-position:center}
+body.tv-mode .tv-detail-body{width:64%;flex:1 1 0;min-width:0;min-height:0;max-width:64%;padding:10px 14px;display:flex;flex-direction:column;overflow:hidden;background:#f6f1e8;color:#12263a}
+body.tv-mode .tv-detail h2{flex:0 0 auto;min-width:0;max-width:100%;font-size:22px;line-height:1.13;color:#12263a;margin:0 0 5px;overflow-wrap:break-word;word-wrap:break-word}
+body.tv-mode .tv-description{flex:1 1 0;min-width:0;min-height:0;overflow:auto;overflow-x:hidden;font-size:16px;line-height:1.35;white-space:normal;padding-right:3px;color:#25465f;word-wrap:break-word;overflow-wrap:break-word}
+body.tv-mode .tv-description .advice-category{font-size:11px;margin:0 0 4px}
+body.tv-mode .tv-description .advice-facts{display:flex;flex-wrap:wrap;gap:0;margin:0 0 5px}
+body.tv-mode .tv-description .advice-fact{flex:0 0 48%;min-width:0;max-width:48%;margin:0 2% 4px 0;padding:4px 7px;font-size:.88em;line-height:1.18;box-sizing:border-box}
+body.tv-mode .tv-scroll-hint{flex:0 0 auto;align-self:flex-end;color:#715d44;margin:3px 0 0;font-size:12px;text-align:right;font-weight:bold}
+body.tv-mode .tv-bottom{flex:0 0 auto;min-height:0;min-width:0;width:100%;max-width:100%;margin:0;padding:7px 10px;border-top:1px solid #c5a880;border-radius:0;background:#fffaf2;overflow:hidden;display:flex;align-items:center}
+body.tv-mode #tvQrLinks{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;width:100%;max-width:100%;min-width:0;gap:0;margin:0 auto}
+body.tv-mode .tv-qr-item{display:flex;flex-direction:row;align-items:center;justify-content:center;flex:1 1 0;min-width:0;max-width:340px;margin:0 4px;padding:0 4px;text-decoration:none}
+body.tv-mode .tv-qr-item .tv-qr{box-sizing:border-box;width:106px;height:106px;min-width:0;min-height:0;max-width:100%;max-height:none;flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center;border:1px solid #c5a880;padding:7px;border-radius:4px;background:white;overflow:hidden;aspect-ratio:auto}
+body.tv-mode .tv-qr-item .tv-qr img,body.tv-mode .tv-qr-item .tv-qr canvas{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain;flex:0 0 100%;image-rendering:pixelated}
+/* QRCode.js masque elle-même le canvas après avoir créé l'image. Ne jamais imposer display:block. */
+body.tv-mode .tv-qr-item .tv-qr-label{flex:0 1 auto;min-width:0;margin:0 0 0 8px;font-size:13px;font-weight:bold;line-height:1.2;text-align:left;overflow-wrap:break-word;word-wrap:break-word;color:#12263a}
+body.tv-mode .tv-status{margin:3px 0 0;flex:0 0 auto}
+body.tv-mode .tv-safe-small #tvLayout{padding:7px 12px 7px}
+body.tv-mode.tv-safe-small #tvLayout{padding:7px 12px 7px}
+body.tv-mode.tv-safe-small .tv-top{padding-bottom:4px;margin-bottom:4px}
+body.tv-mode.tv-safe-small .tv-welcome{font-size:18px}
+body.tv-mode.tv-safe-small .tv-home{font-size:13px;min-height:29px;padding:4px 8px;margin-right:7px}
+body.tv-mode.tv-safe-small .tv-menu-title{font-size:12px;margin-bottom:2px}
+body.tv-mode.tv-safe-small .tv-item{min-height:30px;font-size:12px;padding:4px 7px;min-width:75px}
+body.tv-mode.tv-safe-small .tv-summary{margin-bottom:4px}
+body.tv-mode.tv-safe-small .tv-detail-body{padding:6px 8px}
+body.tv-mode.tv-safe-small .tv-detail h2{font-size:18px;margin-bottom:3px}
+body.tv-mode.tv-safe-small .tv-description{font-size:13px;line-height:1.25}
+body.tv-mode.tv-safe-small .tv-description .advice-fact{padding:3px 4px;margin-bottom:3px}
+body.tv-mode.tv-safe-small .tv-bottom{padding:4px 5px}
+body.tv-mode.tv-safe-small .tv-qr-item{margin:0 2px;padding:0 2px}
+body.tv-mode.tv-safe-small .tv-qr-item .tv-qr-label{font-size:11px;margin-left:5px}
+body.tv-mode.tv-safe-large #tvLayout{padding:18px 30px 14px}
+body.tv-mode.tv-safe-large .tv-welcome{font-size:30px}
+body.tv-mode.tv-safe-large .tv-home{font-size:18px;min-height:44px}
+body.tv-mode.tv-safe-large .tv-menu-title{font-size:16px}
+body.tv-mode.tv-safe-large .tv-item{font-size:17px;min-height:44px}
+body.tv-mode.tv-safe-large .tv-detail h2{font-size:28px}
+body.tv-mode.tv-safe-large .tv-description{font-size:19px}
+body.tv-mode.tv-safe-large .tv-qr-item .tv-qr-label{font-size:16px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
@@ -373,14 +427,17 @@ Choisissez une recommandation :
 <div id="tvMenu" class="tv-menu"></div>
 </div>
 <article id="tvDetail" class="tv-detail hidden">
+<div class="tv-content-row">
 <div class="tv-photo-wrap">
 <img id="tvPhoto" class="tv-photo" alt=""><span id="tvPhotoCount" class="photo-count hidden"></span>
 </div>
 <div class="tv-detail-body">
 <h2 id="tvDetailTitle"></h2>
 <div id="tvDescription" class="tv-description"></div>
-<div class="tv-bottom"><div id="tvQrLinks" class="tv-links"></div></div>
+<p id="tvScrollHint" class="tv-scroll-hint hidden">↓ Faire défiler le texte</p>
 </div>
+</div>
+<div class="tv-bottom"><div id="tvQrLinks" class="tv-links"></div></div>
 </article>
 <p id="tvStatus" class="tv-status"></p>
 </section>
@@ -420,10 +477,10 @@ Scannez ce QR code pour ouvrir cette page.
  if(enabled){
   panel=document.createElement('div');
   panel.id='ozDiagnostic';
-  panel.style.cssText='position:fixed;left:8px;bottom:8px;z-index:2147483647;max-width:90%;padding:7px 12px;border:1px solid #fff;background:#142639;color:#fff;font:14px Arial,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:break-word';
+  panel.style.cssText='position:fixed;right:6px;top:1px;z-index:2147483647;max-width:70%;padding:3px 6px;border:1px solid #fff;background:#142639;color:#fff;font:11px Arial,sans-serif;pointer-events:none;white-space:normal;overflow-wrap:break-word';
   document.body.appendChild(panel);
  }
- window.ozDiag=function(message){if(panel)panel.textContent='TEST V2.4.2 | '+message;};
+ window.ozDiag=function(message){if(panel)panel.textContent='TEST V2.4.3 | '+message;};
  window.ozDiag('Démarrage du navigateur…');
  if(enabled)window.addEventListener('error',function(e){if(e.message)window.ozDiag('Erreur JavaScript : '+e.message);});
 })();
@@ -435,7 +492,9 @@ Scannez ce QR code pour ouvrir cette page.
 const API='https://script.google.com/macros/s/AKfycbxS9JcDvy7gGhPFXE3z1a4DVC3pvq-j2MTSbaxDuz3Z6z80AkS3GP5mNpZyibillwDVFg/exec';
 const VOYAGEURS_API='https://script.google.com/macros/s/AKfycbx8IpsGljXVcaPPMIU54K9aCsQqdIK_KzsvelChbG4dMUpeVSHaAnKu2Ww8CAsl-2Qq/exec';
 
-const diag=window.ozDiag||function(){};
+const rawDiag=window.ozDiag||function(){};
+let tvSizeText='',lastDiag='';
+function diag(message){lastDiag=message;rawDiag(message+(isTV&&tvSizeText?' | '+tvSizeText:''));}
 function queryParam(name){
  const parts=location.search.substring(1).split('&');
  for(let i=0;i<parts.length;i++){
@@ -532,6 +591,62 @@ let tvSelected=0;
 let tvKey='';
 
 if(isTV)document.body.classList.add('tv-mode');
+let tvWidth=1280,tvHeight=720,tvAdvice=null,tvQrSignature='';
+function positiveMin(values,fallback){
+ const clean=values.filter(function(n){return typeof n==='number'&&isFinite(n)&&n>0;});
+ return clean.length?Math.floor(Math.min.apply(null,clean)):fallback;
+}
+function tvQrSize(count){
+ // One horizontal row, including up to four links. Always preserve the square and quiet zone.
+ const rowHeight=Math.max(52,Math.min(140,Math.floor(tvHeight*.21)));
+ const perItem=Math.floor((tvWidth-72)/Math.max(1,count));
+ return Math.max(42,Math.min(rowHeight,Math.floor(perItem*.64),144));
+}
+function updateScrollHint(){
+ if(!isTV)return;
+ const description=$('tvDescription');
+ if(description)$('tvScrollHint').classList.toggle('hidden',description.scrollHeight<=description.clientHeight+3);
+}
+function fitTv(){
+ if(!isTV)return;
+ const doc=document.documentElement;
+ const vv=window.visualViewport;
+ const w=positiveMin([doc.clientWidth,window.innerWidth,vv&&vv.width],1280);
+ const h=positiveMin([doc.clientHeight,window.innerHeight,vv&&vv.height],720);
+ // Android TV may expose a smaller actual screen than the WebView's layout viewport.
+ const screenW=window.screen&&window.screen.width, screenH=window.screen&&window.screen.height;
+ const landscapeScreen=screenW>screenH&&screenW>=400&&screenH>=225;
+ const width=landscapeScreen?positiveMin([w,screenW],w):w;
+ const height=landscapeScreen?positiveMin([h,screenH],h):h;
+ const bar=$('ozabris-tv-bar');
+ let footerHeight=0;
+ if(bar){
+  // The externally injected bottom navigation is fixed, so reserve its real height.
+  bar.style.setProperty('width',width+'px','important');
+  bar.style.setProperty('max-width',width+'px','important');
+  footerHeight=Math.ceil(bar.getBoundingClientRect().height||bar.offsetHeight||0);
+  footerHeight=Math.min(footerHeight,Math.floor(height*.23));
+  if(footerHeight){bar.style.setProperty('top',(height-footerHeight)+'px','important');bar.style.setProperty('bottom','auto','important');bar.style.setProperty('left','0','important');}
+ }
+ tvWidth=width;tvHeight=Math.max(1,height-footerHeight);
+ const main=$('tvLayout').parentNode;
+ main.style.width=tvWidth+'px';main.style.height=tvHeight+'px';
+ document.body.classList.toggle('tv-safe-small',tvHeight<510||tvWidth<860);
+ document.body.classList.toggle('tv-safe-large',tvHeight>=820&&tvWidth>=1350);
+ tvSizeText=width+'×'+height+' / zone '+tvWidth+'×'+tvHeight;
+ if(lastDiag)rawDiag(lastDiag+' | '+tvSizeText);
+ if(tvAdvice){
+  const links=richLinks(tvAdvice);const size=tvQrSize(Math.max(1,links.length));
+  if(tvQrSignature!==String(size))richQrItems($('tvQrLinks'),tvAdvice,true);
+ }
+ updateScrollHint();
+}
+if(isTV){
+ window.addEventListener('resize',fitTv);
+ window.addEventListener('load',fitTv);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',fitTv);
+ setTimeout(fitTv,100);setTimeout(fitTv,500);setTimeout(fitTv,1500);
+}
 
 function t(key){
  return translations[language][key]||
@@ -637,6 +752,7 @@ function translatePage(){
  setText('cottage',gite==='grandzabris'
  ?'Grandzabris':'Ptitzabris');
  setText('tvMenuTitle',t('tvMenu'));
+ setText('tvScrollHint',language==='en'?'↓ Scroll the text':language==='de'?'↓ Text scrollen':'↓ Faire défiler le texte');
  setText('tvHome',t('tvHome'));
  updateTvHeading();
  if(conseils.length)renderConseils();
@@ -716,13 +832,16 @@ function richQrItems(root,advice,tv){
  root.innerHTML='';
  const links=richLinks(advice);
  if(!links.length&&tv)links.push({url:pageUrl(),label:t('qrTitle')});
+ const qrSize=tv?tvQrSize(links.length):145;
+ if(tv)tvQrSignature=String(qrSize);
  links.forEach(l=>{
  const item=document.createElement('a');item.href=l.url;item.target='_blank';item.rel='noopener noreferrer';
  item.className=tv?'tv-qr-item':'modal-link-item';item.setAttribute('aria-label',l.label);
  const q=document.createElement('div');q.className=tv?'tv-qr':'';
+ if(tv){q.style.width=(qrSize+16)+'px';q.style.height=(qrSize+16)+'px';}
  const label=document.createElement('div');label.className=tv?'tv-qr-label':'';label.textContent=l.label;
  item.appendChild(q);item.appendChild(label);root.appendChild(item);
- if(typeof QRCode==='undefined'){q.textContent='↗';}else{try{createQr(q,l.url,tv?135:145);}catch(_){q.textContent='↗';}}
+ if(typeof QRCode==='undefined'){q.textContent='↗';}else{try{createQr(q,l.url,qrSize);}catch(_){q.textContent='↗';}}
  });
 }
 let tvPhotoTimer=null,modalAdvice=null,modalPhotoIndex=0;
@@ -795,6 +914,7 @@ function adviceKey(a){
 }
 
 function showTvAdvice(advice){
+ tvAdvice=advice;
  setText('tvDetailTitle',advice.title||'');
  richDescription($('tvDescription'),advice);
  $('tvDescription').scrollTop=0;
@@ -802,6 +922,8 @@ function showTvAdvice(advice){
  richTvGallery(advice);
  richQrItems($('tvQrLinks'),advice,true);
  $('tvDetail').classList.remove('hidden');
+ fitTv();
+ setTimeout(updateScrollHint,100);
 }
 
 function selectTv(index,focus){
@@ -837,6 +959,7 @@ function renderTv(actifs){
  const menu=$('tvMenu');
  menu.innerHTML='';
  if(!actifs.length){
+ tvAdvice=null;
  clearInterval(tvPhotoTimer);
  $('tvDetail').classList.add('hidden');
  setText('tvStatus',t('empty'));
@@ -996,7 +1119,10 @@ function setupTvNavigation(){
 
  if(inMenu){
  if(key==='ArrowUp'){
- event.preventDefault();focusHome();return;
+ event.preventDefault();
+ const d=$('tvDescription');
+ if(d.scrollTop>0)d.scrollTop=Math.max(0,d.scrollTop-100);else focusHome();
+ return;
  }
  if(key==='ArrowLeft'||key==='ArrowRight'){
  event.preventDefault();
@@ -1072,7 +1198,7 @@ $('refresh').addEventListener('click',loadConseils);
 // An optional feature or unavailable QR library must not block data loading.
 try{configureLinks();}catch(e){console.warn('Liens :',e);}
 try{translatePage();}catch(e){console.warn('Traduction :',e);}
-try{setupTvNavigation();}catch(e){console.warn('Navigation :',e);}
+try{setupTvNavigation();fitTv();}catch(e){console.warn('Navigation :',e);}
 loadConseils();
 loadVoyageur();
 
